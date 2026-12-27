@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BranchController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PosController;
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Route;
 Route::inertia('/', 'Welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::post('branches/switch', [BranchController::class, 'switch'])->name('branches.switch');
+
     Route::middleware('permission:pos.access')->group(function () {
         Route::get('dashboard', [PosController::class, 'index'])->name('dashboard');
         Route::post('dashboard/checkout', [PosController::class, 'store'])->name('pos.checkout');
@@ -45,6 +48,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('pengaturan/tax', [StoreSettingController::class, 'updateTax'])->name('pengaturan.tax');
         Route::put('pengaturan/document', [StoreSettingController::class, 'updateDocument'])->name('pengaturan.document');
         Route::put('pengaturan/printer', [StoreSettingController::class, 'updatePrinter'])->name('pengaturan.printer');
+        Route::post('pengaturan/branches', [BranchController::class, 'store'])->name('pengaturan.branches.store');
+        Route::put('pengaturan/branches/{branch}', [BranchController::class, 'update'])->name('pengaturan.branches.update');
+        Route::delete('pengaturan/branches/{branch}', [BranchController::class, 'destroy'])->name('pengaturan.branches.destroy');
     });
 
     Route::middleware('permission:users.manage')->group(function () {

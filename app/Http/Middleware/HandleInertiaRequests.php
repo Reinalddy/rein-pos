@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Branch;
+use App\Services\BranchContextService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -36,6 +38,12 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user()?->loadMissing('role');
+        $branchContext = app(BranchContextService::class);
+        $activeBranchId = $user ? $branchContext->resolveActiveBranchId($request) : null;
+        $branches = $user
+            ? Branch::query()->where('is_active', true)->orderBy('id')->get(['id', 'code', 'name'])
+            : collect();
+        $activeBranch = $branches->firstWhere('id', $activeBranchId);
 
         return [
             ...parent::share($request),
@@ -45,6 +53,17 @@ class HandleInertiaRequests extends Middleware
                 'role' => $user?->role?->slug,
                 'roleName' => $user?->role?->name ?? 'Kasir',
                 'permissions' => $user ? $user->permissionSlugs() : [],
+                'canSwitchBranch' => $user !== null && $user->branch_id === null,
+                'activeBranch' => $activeBranch ? [
+                    'id' => $activeBranch->id,
+                    'code' => $activeBranch->code,
+                    'name' => $activeBranch->name,
+                ] : null,
+                'branches' => $branches->map(fn (Branch $b) => [
+                    'id' => $b->id,
+                    'code' => $b->code,
+                    'name' => $b->name,
+                ])->values()->all(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

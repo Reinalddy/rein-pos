@@ -7,6 +7,7 @@ use App\Models\Branch;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\StoreSetting;
+use App\Services\BranchContextService;
 use App\Services\PosCheckoutService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,7 @@ class PosController extends Controller
 
     public function __construct(
         private readonly PosCheckoutService $checkoutService,
+        private readonly BranchContextService $branchContext,
     ) {}
 
     public function index(Request $request): Response
@@ -114,7 +116,6 @@ class PosController extends Controller
 
     private function resolveBranchId(Request $request): ?int
     {
-        return $request->user()?->branch_id
-            ?? Branch::query()->orderBy('id')->value('id');
+        return $this->branchContext->resolveActiveBranchId($request);
     }
 }

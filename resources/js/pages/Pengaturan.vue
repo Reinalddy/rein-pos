@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import SettingsBranchesPanel from '@/components/pos/settings/SettingsBranchesPanel.vue';
 import SettingsDataPanel from '@/components/pos/settings/SettingsDataPanel.vue';
 import SettingsReceiptTaxForm from '@/components/pos/settings/SettingsReceiptTaxForm.vue';
 import SettingsStoreProfileForm from '@/components/pos/settings/SettingsStoreProfileForm.vue';
@@ -59,6 +60,13 @@ export interface BranchOption {
     id: number;
     code: string;
     name: string;
+    address?: string;
+    phone?: string;
+    whatsapp?: string;
+    isActive?: boolean;
+    status?: string;
+    usersCount?: number;
+    transactionsCount?: number;
 }
 
 const props = defineProps<{
@@ -100,6 +108,10 @@ const activeTab = ref<PosSettingsTab>('profil');
                         :users="props.users"
                         :roles="props.roles"
                         :permissions="props.permissions"
+                        :branches="props.branches"
+                    />
+                    <SettingsBranchesPanel
+                        v-else-if="activeTab === 'cabang'"
                         :branches="props.branches"
                     />
                     <SettingsDataPanel v-else />

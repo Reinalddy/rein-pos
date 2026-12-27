@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Database, Receipt, Store, Users } from '@lucide/vue';
+import { Building2, Database, Receipt, Store, Users } from '@lucide/vue';
 
-export type PosSettingsTab = 'profil' | 'struk' | 'pengguna' | 'data';
+export type PosSettingsTab = 'profil' | 'struk' | 'pengguna' | 'cabang' | 'data';
 
 const activeTab = defineModel<PosSettingsTab>({ default: 'profil' });
 
@@ -13,6 +13,7 @@ const tabs: Array<{
     { id: 'profil', label: 'Profil Toko', icon: Store },
     { id: 'struk', label: 'Struk & Pajak', icon: Receipt },
     { id: 'pengguna', label: 'Pengguna', icon: Users },
+    { id: 'cabang', label: 'Cabang', icon: Building2 },
     { id: 'data', label: 'Data', icon: Database },
 ];
 </script>

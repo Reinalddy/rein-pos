@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Branch;
+use App\Services\BranchContextService;
+use App\Services\BranchService;
 use App\Services\ImageUploadService;
 use App\Services\StoreSettingService;
 use App\Services\UserRbacService;
@@ -20,6 +21,8 @@ class StoreSettingController extends Controller
         private readonly StoreSettingService $settingService,
         private readonly ImageUploadService $imageUploadService,
         private readonly UserRbacService $rbacService,
+        private readonly BranchService $branchService,
+        private readonly BranchContextService $branchContext,
     ) {}
 
     public function index(Request $request): Response
@@ -47,7 +50,7 @@ class StoreSettingController extends Controller
             'users' => $this->rbacService->listUsers(),
             'roles' => $this->rbacService->listRolesWithPermissions(),
             'permissions' => $this->rbacService->listPermissions(),
-            'branches' => $this->rbacService->listBranches(),
+            'branches' => $this->branchService->listAll(),
         ]);
     }
 
@@ -148,7 +151,6 @@ class StoreSettingController extends Controller
 
     private function resolveBranchId(Request $request): ?int
     {
-        return $request->user()?->branch_id
-            ?? Branch::query()->orderBy('id')->value('id');
+        return $this->branchContext->resolveActiveBranchId($request);
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Requests\Inventory\StoreProductRequest;
 use App\Http\Requests\Inventory\UpdateProductRequest;
 use App\Models\Branch;
 use App\Models\Product;
+use App\Services\BranchContextService;
 use App\Services\InventoryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,7 @@ class InventoryController extends Controller
 {
     public function __construct(
         private readonly InventoryService $inventoryService,
+        private readonly BranchContextService $branchContext,
     ) {}
 
     public function index(Request $request): Response
@@ -128,7 +130,6 @@ class InventoryController extends Controller
 
     private function resolveBranchId(Request $request): ?int
     {
-        return $request->user()?->branch_id
-            ?? Branch::query()->orderBy('id')->value('id');
+        return $this->branchContext->resolveActiveBranchId($request);
     }
 }

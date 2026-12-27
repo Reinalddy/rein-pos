@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Expense\StoreExpenseRequest;
 use App\Models\Branch;
 use App\Models\Expense;
+use App\Services\BranchContextService;
 use App\Services\ExpenseService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,7 @@ class ExpenseController extends Controller
 {
     public function __construct(
         private readonly ExpenseService $expenseService,
+        private readonly BranchContextService $branchContext,
     ) {}
 
     public function index(Request $request): Response
@@ -116,7 +118,6 @@ class ExpenseController extends Controller
 
     private function resolveBranchId(Request $request): ?int
     {
-        return $request->user()?->branch_id
-            ?? Branch::query()->orderBy('id')->value('id');
+        return $this->branchContext->resolveActiveBranchId($request);
     }
 }

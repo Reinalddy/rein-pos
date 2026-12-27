@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { usePage } from '@inertiajs/vue3';
-import { Bell, Menu, ShoppingBag } from '@lucide/vue';
+import { router, usePage } from '@inertiajs/vue3';
+import { Bell, Building2, Menu, ShoppingBag } from '@lucide/vue';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { toast } from 'vue-sonner';
 import { useInitials } from '@/composables/useInitials';
 
 withDefaults(
@@ -36,6 +37,42 @@ const userRoleName = computed(() => {
     const auth = page.props.auth as { roleName?: string } | undefined;
     return auth?.roleName || 'Kasir';
 });
+
+interface SharedBranch {
+    id: number;
+    code: string;
+    name: string;
+}
+
+const canSwitchBranch = computed(() => {
+    const auth = page.props.auth as { canSwitchBranch?: boolean } | undefined;
+    return Boolean(auth?.canSwitchBranch);
+});
+
+const activeBranch = computed<SharedBranch | null>(() => {
+    const auth = page.props.auth as { activeBranch?: SharedBranch | null } | undefined;
+    return auth?.activeBranch ?? null;
+});
+
+const branches = computed<SharedBranch[]>(() => {
+    const auth = page.props.auth as { branches?: SharedBranch[] } | undefined;
+    return auth?.branches ?? [];
+});
+
+function handleBranchSwitch(event: Event) {
+    const branchId = Number((event.target as HTMLSelectElement).value);
+    if (!branchId || branchId === activeBranch.value?.id) return;
+
+    router.post(
+        '/branches/switch',
+        { branch_id: branchId },
+        {
+            preserveScroll: true,
+            onSuccess: () => toast.success('Cabang aktif berhasil diganti.'),
+            onError: () => toast.error('Gagal berpindah cabang.'),
+        },
+    );
+}
 
 const userInitials = computed(() => getInitials(userName.value));
 
@@ -92,8 +129,32 @@ onUnmounted(() => {
             </div>
         </div>
 
-        <!-- Right: Notification, Clock, User Profile, Mobile Cart -->
+        <!-- Right: Branch Switcher, Notification, Clock, User Profile, Mobile Cart -->
         <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+            <!-- Branch Switcher (Owner) -->
+            <div
+                v-if="canSwitchBranch && branches.length > 0"
+                class="relative hidden items-center md:flex"
+            >
+                <Building2
+                    class="pointer-events-none absolute left-3 size-4 text-pos-primary dark:text-pos-secondary"
+                />
+                <select
+                    :value="activeBranch?.id"
+                    aria-label="Pilih cabang aktif"
+                    class="h-10 max-w-[200px] truncate rounded-xl border border-pos-primary-border/70 bg-pos-primary-surface/25 pr-3 pl-9 text-xs font-semibold text-pos-primary shadow-pos-xs focus:border-pos-primary focus:ring-2 focus:ring-pos-primary-focus focus:outline-none dark:border-pos-primary dark:bg-neutral-90 dark:text-pos-secondary"
+                    @change="handleBranchSwitch"
+                >
+                    <option
+                        v-for="branch in branches"
+                        :key="branch.id"
+                        :value="branch.id"
+                    >
+                        {{ branch.name }}
+                    </option>
+                </select>
+            </div>
+
             <!-- Notification Bell -->
             <button
                 type="button"
