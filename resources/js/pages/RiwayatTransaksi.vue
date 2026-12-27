@@ -1,26 +1,46 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { Head, router } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 import TransactionDetailModal from '@/components/pos/transactions/TransactionDetailModal.vue';
 import TransactionSummaryCards from '@/components/pos/transactions/TransactionSummaryCards.vue';
 import TransactionTable from '@/components/pos/transactions/TransactionTable.vue';
 import TransactionToolbar from '@/components/pos/transactions/TransactionToolbar.vue';
-import { SAMPLE_TRANSACTIONS } from '@/data/transactions';
 import PosLayout from '@/layouts/PosLayout.vue';
 import type {
     TransactionPeriodFilter,
     TransactionRecord,
 } from '@/types/transaction';
 
-const transactions = ref<TransactionRecord[]>([...SAMPLE_TRANSACTIONS]);
-const selectedPeriod = ref<TransactionPeriodFilter>('all');
+const props = withDefaults(
+    defineProps<{
+        transactions: TransactionRecord[];
+        period?: TransactionPeriodFilter;
+    }>(),
+    {
+        period: 'all',
+    },
+);
+
+const selectedPeriod = ref<TransactionPeriodFilter>(props.period);
 const searchQuery = ref('');
 const activeDetail = ref<TransactionRecord | null>(null);
 
+watch(selectedPeriod, (newPeriod) => {
+    router.get(
+        '/riwayat-transaksi',
+        { period: newPeriod },
+        {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        },
+    );
+});
+
 const filteredTransactions = computed(() => {
     const query = searchQuery.value.trim().toLowerCase();
-    return transactions.value.filter((trx) => {
+    return props.transactions.filter((trx) => {
         if (!query) return true;
         return (
             trx.code.toLowerCase().includes(query) ||
@@ -70,7 +90,7 @@ function handlePrint(trx: TransactionRecord) {
 
                     <TransactionTable
                         :transactions="filteredTransactions"
-                        :total-count="transactions.length"
+                        :total-count="props.transactions.length"
                         @view="(t) => (activeDetail = t)"
                         @print="handlePrint"
                     />
