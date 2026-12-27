@@ -79,14 +79,22 @@ defineExpose({ focusDiscount });
             <h2 class="text-base font-bold text-neutral-100 dark:text-neutral-10">
                 Ringkasan Pembayaran
             </h2>
-            <button
-                type="button"
-                class="flex size-8 items-center justify-center rounded-lg text-neutral-70 transition-colors hover:bg-neutral-20 xl:hidden dark:text-neutral-50 dark:hover:bg-neutral-90"
-                aria-label="Tutup ringkasan pembayaran"
-                @click="emit('close-mobile')"
-            >
-                <X class="size-5" />
-            </button>
+            <div class="flex items-center gap-2">
+                <span
+                    v-if="!isCartEmpty"
+                    class="rounded-full bg-pos-primary-surface/60 px-2.5 py-0.5 text-[11px] font-semibold text-pos-primary dark:bg-pos-primary/30 dark:text-pos-secondary"
+                >
+                    {{ items.length }} Item
+                </span>
+                <button
+                    type="button"
+                    class="flex size-8 items-center justify-center rounded-lg text-neutral-70 transition-colors hover:bg-neutral-20 xl:hidden dark:text-neutral-50 dark:hover:bg-neutral-90"
+                    aria-label="Tutup ringkasan pembayaran"
+                    @click="emit('close-mobile')"
+                >
+                    <X class="size-5" />
+                </button>
+            </div>
         </div>
 
         <!-- Scrollable Body -->
@@ -127,7 +135,12 @@ defineExpose({ focusDiscount });
             <button
                 type="button"
                 :disabled="isCartEmpty"
-                class="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-neutral-30 bg-neutral-10 text-xs font-medium text-neutral-70 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-80 dark:bg-neutral-90 dark:text-neutral-40 dark:hover:border-red-900 dark:hover:bg-red-950/30 dark:hover:text-red-400"
+                :class="[
+                    'flex h-10 w-full items-center justify-center gap-2 rounded-xl border text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                    isCartEmpty
+                        ? 'border-neutral-30 bg-neutral-10 text-neutral-70 dark:border-neutral-80 dark:bg-neutral-90 dark:text-neutral-40'
+                        : 'border-red-500 bg-neutral-10 text-red-600 hover:bg-red-50 dark:border-red-500/70 dark:bg-neutral-90 dark:text-red-400 dark:hover:bg-red-950/30',
+                ]"
                 @click="emit('clear-cart')"
             >
                 <Trash2 class="size-3.5" />

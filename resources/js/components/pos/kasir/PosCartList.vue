@@ -20,12 +20,6 @@ const emit = defineEmits<{
             <h3 class="text-xs font-semibold text-neutral-90 dark:text-neutral-20">
                 Item Dipilih
             </h3>
-            <span
-                v-if="items.length > 0"
-                class="rounded-full bg-pos-primary-surface/60 px-2 py-0.5 text-[11px] font-semibold text-pos-primary dark:bg-pos-primary/30 dark:text-pos-secondary"
-            >
-                {{ items.reduce((sum, i) => sum + i.quantity, 0) }} item
-            </span>
         </div>
 
         <!-- Empty State -->

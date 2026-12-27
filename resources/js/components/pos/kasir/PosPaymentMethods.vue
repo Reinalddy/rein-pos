@@ -30,8 +30,8 @@ const methods: Array<{
                 :class="[
                     'flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-medium transition-all',
                     selected === method.id
-                        ? 'border-pos-primary bg-pos-primary text-neutral-10 shadow-pos-xs'
-                        : 'border-neutral-30 bg-neutral-10 text-neutral-80 hover:border-pos-primary-border hover:text-pos-primary dark:border-neutral-80 dark:bg-neutral-100 dark:text-neutral-40',
+                        ? 'border-pos-primary bg-neutral-10 text-pos-primary shadow-pos-xs dark:bg-neutral-100 dark:text-pos-secondary'
+                        : 'border-neutral-30 bg-neutral-10/70 text-neutral-70 hover:border-pos-primary-border hover:text-pos-primary dark:border-neutral-80 dark:bg-neutral-100/50 dark:text-neutral-40',
                 ]"
                 @click="selected = method.id"
             >

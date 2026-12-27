@@ -3,9 +3,11 @@ import { Head } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { toast } from 'vue-sonner';
 import PosCategoryFilter from '@/components/pos/kasir/PosCategoryFilter.vue';
+import PosPaymentModal from '@/components/pos/kasir/PosPaymentModal.vue';
 import PosPaymentSummary from '@/components/pos/kasir/PosPaymentSummary.vue';
 import PosProductGrid from '@/components/pos/kasir/PosProductGrid.vue';
 import PosSearchBar from '@/components/pos/kasir/PosSearchBar.vue';
+import PosToastNotification from '@/components/pos/PosToastNotification.vue';
 import { POS_CATEGORIES, SAMPLE_POS_PRODUCTS } from '@/data/posProducts';
 import PosLayout from '@/layouts/PosLayout.vue';
 import { formatRupiah } from '@/lib/currency';
@@ -25,6 +27,21 @@ const discountValue = ref(0);
 const taxEnabled = ref(true);
 const paymentMethod = ref<PaymentMethod>('tunai');
 const mobileCartOpen = ref(false);
+const paymentModalOpen = ref(false);
+const toastVisible = ref(false);
+const toastMessage = ref('');
+let toastTimer: ReturnType<typeof setTimeout> | null = null;
+
+function showNotification(message: string) {
+    toastMessage.value = message;
+    toastVisible.value = true;
+    if (toastTimer) {
+        clearTimeout(toastTimer);
+    }
+    toastTimer = setTimeout(() => {
+        toastVisible.value = false;
+    }, 2500);
+}
 
 const searchBarRef = ref<InstanceType<typeof PosSearchBar> | null>(null);
 const paymentSummaryRef = ref<InstanceType<typeof PosPaymentSummary> | null>(
@@ -94,11 +111,13 @@ function addToCart(product: PosProduct) {
     if (existing) {
         if (existing.quantity < product.stock) {
             existing.quantity += 1;
+            showNotification('Produk berhasil ditambahkan');
         }
         return;
     }
     if (product.stock > 0) {
         cartItems.value.push({ product, quantity: 1 });
+        showNotification('Produk berhasil ditambahkan');
     }
 }
 
@@ -136,11 +155,22 @@ function handleCheckout() {
     if (cartItems.value.length === 0) {
         return;
     }
-    toast.success(
-        `Pembayaran ${formatRupiah(totalPayment.value)} (${paymentMethod.value.toUpperCase()}) berhasil!`,
+    paymentModalOpen.value = true;
+}
+
+function handleConfirmPayment(payload: {
+    method: PaymentMethod;
+    paidAmount: number;
+    change: number;
+    printReceipt: boolean;
+}) {
+    const suffix = payload.printReceipt ? ' & mencetak resi' : '';
+    showNotification(
+        `Pembayaran ${formatRupiah(totalPayment.value)} (${payload.method.toUpperCase()}) berhasil${suffix}`,
     );
-    clearCart();
+    paymentModalOpen.value = false;
     mobileCartOpen.value = false;
+    clearCart();
 }
 
 function handleKeydown(event: KeyboardEvent) {
@@ -163,6 +193,9 @@ onMounted(() => {
 
 onUnmounted(() => {
     window.removeEventListener('keydown', handleKeydown);
+    if (toastTimer) {
+        clearTimeout(toastTimer);
+    }
 });
 </script>
 
@@ -215,5 +248,15 @@ onUnmounted(() => {
             @checkout="handleCheckout"
             @close-mobile="mobileCartOpen = false"
         />
+
+        <PosPaymentModal
+            v-model:payment-method="paymentMethod"
+            :open="paymentModalOpen"
+            :total="totalPayment"
+            @close="paymentModalOpen = false"
+            @confirm="handleConfirmPayment"
+        />
+
+        <PosToastNotification :visible="toastVisible" :message="toastMessage" />
     </PosLayout>
 </template>
