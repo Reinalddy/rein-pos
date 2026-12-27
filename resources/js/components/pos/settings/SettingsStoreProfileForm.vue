@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { FileUp, X } from '@lucide/vue';
 import { computed, reactive, ref } from 'vue';
 import { toast } from 'vue-sonner';
+import PosImageUpload from '@/components/pos/ui/PosImageUpload.vue';
 
 const form = reactive({
     storeName: '',
@@ -12,7 +12,6 @@ const form = reactive({
 });
 
 const logoPreview = ref<string | null>(null);
-const fileInputRef = ref<HTMLInputElement | null>(null);
 
 const isFormValid = computed(
     () =>
@@ -21,35 +20,6 @@ const isFormValid = computed(
         form.phone.trim().length > 0 &&
         form.whatsapp.trim().length > 0,
 );
-
-function triggerUpload() {
-    fileInputRef.value?.click();
-}
-
-function handleFileChange(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
-
-    if (file.size > 2 * 1024 * 1024) {
-        toast.error('Ukuran file maksimal 2MB.');
-        input.value = '';
-        return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-        logoPreview.value = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-}
-
-function removeLogo() {
-    logoPreview.value = null;
-    if (fileInputRef.value) {
-        fileInputRef.value.value = '';
-    }
-}
 
 function handleSubmit() {
     if (!isFormValid.value) return;
@@ -62,12 +32,13 @@ function handleSubmit() {
         <div
             class="rounded-2xl border border-neutral-30 bg-neutral-10 p-5 shadow-pos-xs sm:p-6 dark:border-neutral-80 dark:bg-neutral-90"
         >
-            <h2 class="mb-5 text-sm font-bold text-neutral-100 sm:text-base dark:text-neutral-10">
+            <h2
+                class="mb-5 text-sm font-bold text-neutral-100 sm:text-base dark:text-neutral-10"
+            >
                 Informasi Toko
             </h2>
 
             <div class="max-w-xl space-y-4">
-                <!-- Nama toko -->
                 <div>
                     <label
                         for="store-name"
@@ -84,7 +55,6 @@ function handleSubmit() {
                     />
                 </div>
 
-                <!-- Alamat lengkap -->
                 <div>
                     <label
                         for="store-address"
@@ -101,7 +71,6 @@ function handleSubmit() {
                     />
                 </div>
 
-                <!-- Nomor telepon & WhatsApp -->
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label
@@ -136,7 +105,6 @@ function handleSubmit() {
                     </div>
                 </div>
 
-                <!-- NPWP -->
                 <div>
                     <label
                         for="store-npwp"
@@ -153,57 +121,16 @@ function handleSubmit() {
                     />
                 </div>
 
-                <!-- Logo toko -->
-                <div>
-                    <span
-                        class="mb-1.5 block text-xs font-medium text-neutral-90 dark:text-neutral-20"
-                    >
-                        Logo toko (opsional)
-                    </span>
-
-                    <div class="flex flex-wrap items-center gap-4">
-                        <input
-                            ref="fileInputRef"
-                            type="file"
-                            accept=".jpg,.jpeg,.png,.svg"
-                            class="hidden"
-                            @change="handleFileChange"
-                        />
-
-                        <div v-if="logoPreview" class="relative size-28">
-                            <img
-                                :src="logoPreview"
-                                alt="Preview logo toko"
-                                class="size-28 rounded-xl border border-neutral-30 object-cover dark:border-neutral-80"
-                            />
-                            <button
-                                type="button"
-                                class="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-red-600 text-white shadow-pos-sm hover:bg-red-700"
-                                aria-label="Hapus logo"
-                                @click="removeLogo"
-                            >
-                                <X class="size-3.5" />
-                            </button>
-                        </div>
-
-                        <button
-                            v-else
-                            type="button"
-                            class="flex size-28 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-neutral-40 bg-neutral-20/40 text-neutral-60 transition-colors hover:border-pos-primary hover:text-pos-primary dark:border-neutral-70 dark:bg-neutral-100/50"
-                            @click="triggerUpload"
-                        >
-                            <FileUp class="size-5" />
-                            <span class="px-2 text-center text-[11px] font-medium">
-                                Klik untuk upload
-                            </span>
-                        </button>
-
-                        <div class="space-y-0.5 text-xs text-neutral-60">
-                            <p>Format: JPG, PNG, atau SVG</p>
-                            <p>Ukuran maksimal: 2MB</p>
-                        </div>
-                    </div>
-                </div>
+                <PosImageUpload
+                    v-model="logoPreview"
+                    label="Logo toko (opsional)"
+                    accept=".jpg,.jpeg,.png,.svg"
+                    size-class="size-28"
+                    :hints="[
+                        'Format: JPG, PNG, atau SVG',
+                        'Ukuran maksimal: 2MB',
+                    ]"
+                />
             </div>
         </div>
 
