@@ -1,17 +1,32 @@
 <script setup lang="ts">
+import { router } from '@inertiajs/vue3';
 import { reactive } from 'vue';
+import { toast } from 'vue-sonner';
+import type { StoreSettingProps } from '@/pages/Pengaturan.vue';
+
+const props = defineProps<{
+    setting: StoreSettingProps;
+}>();
 
 const emit = defineEmits<{
     (e: 'saved', message: string): void;
 }>();
 
 const form = reactive({
-    transactionFormat: '',
-    resetSequence: 'monthly',
+    invoiceFormat: props.setting.invoiceFormat,
+    sequenceReset: props.setting.sequenceReset,
 });
 
 function handleSubmit() {
-    emit('saved', 'Format nomor dokumen berhasil disimpan');
+    router.put('/pengaturan/document', form, {
+        preserveScroll: true,
+        onSuccess: () =>
+            emit('saved', 'Format nomor dokumen berhasil disimpan'),
+        onError: (errors) =>
+            toast.error(
+                Object.values(errors)[0] || 'Gagal menyimpan format nomor.',
+            ),
+    });
 }
 </script>
 
@@ -36,7 +51,7 @@ function handleSubmit() {
                 </label>
                 <input
                     id="trx-format"
-                    v-model="form.transactionFormat"
+                    v-model="form.invoiceFormat"
                     type="text"
                     placeholder="Contoh: DD-MM-YYYY"
                     class="h-10 w-full rounded-xl border border-neutral-30 bg-neutral-10 px-3.5 text-sm text-neutral-100 shadow-pos-xs placeholder:text-neutral-50 focus:border-pos-primary focus:ring-2 focus:ring-pos-primary-focus focus:outline-none dark:border-neutral-80 dark:bg-neutral-100 dark:text-neutral-10"
@@ -55,7 +70,7 @@ function handleSubmit() {
                 </label>
                 <select
                     id="reset-seq"
-                    v-model="form.resetSequence"
+                    v-model="form.sequenceReset"
                     class="h-10 w-full rounded-xl border border-neutral-30 bg-neutral-10 px-3.5 text-sm text-neutral-100 shadow-pos-xs focus:border-pos-primary focus:ring-2 focus:ring-pos-primary-focus focus:outline-none dark:border-neutral-80 dark:bg-neutral-100 dark:text-neutral-10"
                 >
                     <option value="monthly">Reset setiap bulan</option>

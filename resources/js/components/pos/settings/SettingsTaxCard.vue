@@ -1,19 +1,33 @@
 <script setup lang="ts">
+import { router } from '@inertiajs/vue3';
 import { reactive } from 'vue';
+import { toast } from 'vue-sonner';
 import PosSwitch from '@/components/pos/ui/PosSwitch.vue';
+import type { StoreSettingProps } from '@/pages/Pengaturan.vue';
+
+const props = defineProps<{
+    setting: StoreSettingProps;
+}>();
 
 const emit = defineEmits<{
     (e: 'saved', message: string): void;
 }>();
 
 const form = reactive({
-    enablePpn: true,
-    maxDiscount: '',
-    priceRounding: 'none',
+    taxEnabled: props.setting.taxEnabled,
+    maxDiscountPercent: props.setting.maxDiscountPercent,
+    priceRounding: props.setting.priceRounding,
 });
 
 function handleSubmit() {
-    emit('saved', 'Pengaturan pajak berhasil disimpan');
+    router.put('/pengaturan/tax', form, {
+        preserveScroll: true,
+        onSuccess: () => emit('saved', 'Pengaturan pajak berhasil disimpan'),
+        onError: (errors) =>
+            toast.error(
+                Object.values(errors)[0] || 'Gagal menyimpan pengaturan pajak.',
+            ),
+    });
 }
 </script>
 
@@ -42,7 +56,7 @@ function handleSubmit() {
                         Aktifkan PPN secara default pada transaksi baru
                     </p>
                 </div>
-                <PosSwitch v-model="form.enablePpn" label="PPN 11%" />
+                <PosSwitch v-model="form.taxEnabled" label="PPN 11%" />
             </div>
 
             <div>
@@ -54,7 +68,7 @@ function handleSubmit() {
                 </label>
                 <input
                     id="max-discount"
-                    v-model="form.maxDiscount"
+                    v-model.number="form.maxDiscountPercent"
                     type="number"
                     min="0"
                     max="100"

@@ -1,17 +1,23 @@
 <script setup lang="ts">
+import { router } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
 import { toast } from 'vue-sonner';
 import PosImageUpload from '@/components/pos/ui/PosImageUpload.vue';
+import type { StoreSettingProps } from '@/pages/Pengaturan.vue';
+
+const props = defineProps<{
+    setting: StoreSettingProps;
+}>();
 
 const form = reactive({
-    storeName: '',
-    address: '',
-    phone: '',
-    whatsapp: '',
-    npwp: '',
+    storeName: props.setting.storeName,
+    address: props.setting.address,
+    phone: props.setting.phone,
+    whatsapp: props.setting.whatsapp,
+    npwp: props.setting.npwp,
 });
 
-const logoPreview = ref<string | null>(null);
+const logoPreview = ref<string | null>(props.setting.logoPath);
 
 const isFormValid = computed(
     () =>
@@ -23,7 +29,18 @@ const isFormValid = computed(
 
 function handleSubmit() {
     if (!isFormValid.value) return;
-    toast.success('Profil toko berhasil disimpan.');
+    router.put(
+        '/pengaturan/profile',
+        { ...form, logoPath: logoPreview.value },
+        {
+            preserveScroll: true,
+            onSuccess: () => toast.success('Profil toko berhasil disimpan.'),
+            onError: (errors) =>
+                toast.error(
+                    Object.values(errors)[0] || 'Gagal menyimpan profil toko.',
+                ),
+        },
+    );
 }
 </script>
 

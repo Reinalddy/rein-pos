@@ -1,6 +1,13 @@
 <script setup lang="ts">
+import { router } from '@inertiajs/vue3';
 import { reactive } from 'vue';
+import { toast } from 'vue-sonner';
 import PosSwitch from '@/components/pos/ui/PosSwitch.vue';
+import type { StoreSettingProps } from '@/pages/Pengaturan.vue';
+
+const props = defineProps<{
+    setting: StoreSettingProps;
+}>();
 
 const emit = defineEmits<{
     (e: 'saved', message: string): void;
@@ -8,13 +15,21 @@ const emit = defineEmits<{
 }>();
 
 const form = reactive({
-    paperSize: '88mm',
-    marginMm: '',
-    autoPrint: true,
+    paperSize: props.setting.paperSize,
+    printerMarginMm: props.setting.printerMarginMm,
+    autoPrint: props.setting.autoPrint,
 });
 
 function handleSubmit() {
-    emit('saved', 'Pengaturan printer berhasil disimpan');
+    router.put('/pengaturan/printer', form, {
+        preserveScroll: true,
+        onSuccess: () => emit('saved', 'Pengaturan printer berhasil disimpan'),
+        onError: (errors) =>
+            toast.error(
+                Object.values(errors)[0] ||
+                    'Gagal menyimpan pengaturan printer.',
+            ),
+    });
 }
 </script>
 
@@ -57,7 +72,7 @@ function handleSubmit() {
                 </label>
                 <input
                     id="printer-margin"
-                    v-model="form.marginMm"
+                    v-model.number="form.printerMarginMm"
                     type="number"
                     min="0"
                     max="50"

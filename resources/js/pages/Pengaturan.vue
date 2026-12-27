@@ -10,6 +10,36 @@ import SettingsTabs, {
 import SettingsUsersPanel from '@/components/pos/settings/SettingsUsersPanel.vue';
 import PosLayout from '@/layouts/PosLayout.vue';
 
+export interface StoreSettingProps {
+    storeName: string;
+    address: string;
+    phone: string;
+    whatsapp: string;
+    npwp: string;
+    logoPath: string | null;
+    taxEnabled: boolean;
+    maxDiscountPercent: number;
+    priceRounding: string;
+    invoiceFormat: string;
+    sequenceReset: string;
+    paperSize: string;
+    printerMarginMm: number;
+    autoPrint: boolean;
+}
+
+export interface StoreUserItem {
+    name: string;
+    email: string;
+    role: string;
+    branch: string;
+    status: string;
+}
+
+const props = defineProps<{
+    setting: StoreSettingProps;
+    users: StoreUserItem[];
+}>();
+
 const activeTab = ref<PosSettingsTab>('profil');
 </script>
 
@@ -28,12 +58,17 @@ const activeTab = ref<PosSettingsTab>('profil');
                 >
                     <SettingsTabs v-model="activeTab" />
 
-                    <SettingsStoreProfileForm v-if="activeTab === 'profil'" />
+                    <SettingsStoreProfileForm
+                        v-if="activeTab === 'profil'"
+                        :setting="props.setting"
+                    />
                     <SettingsReceiptTaxForm
                         v-else-if="activeTab === 'struk'"
+                        :setting="props.setting"
                     />
                     <SettingsUsersPanel
                         v-else-if="activeTab === 'pengguna'"
+                        :users="props.users"
                     />
                     <SettingsDataPanel v-else />
                 </div>

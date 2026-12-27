@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { Head, router } from '@inertiajs/vue3';
+import { computed, onUnmounted, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 import ExpenseFormModal from '@/components/pos/expenses/ExpenseFormModal.vue';
 import ExpenseHeaderActions from '@/components/pos/expenses/ExpenseHeaderActions.vue';
 import ExpenseSummaryBanner from '@/components/pos/expenses/ExpenseSummaryBanner.vue';
 import ExpenseTable from '@/components/pos/expenses/ExpenseTable.vue';
 import ExpenseToolbar from '@/components/pos/expenses/ExpenseToolbar.vue';
-import { SAMPLE_EXPENSES } from '@/data/expenses';
+import PosToastNotification from '@/components/pos/PosToastNotification.vue';
 import PosLayout from '@/layouts/PosLayout.vue';
 import type {
     ExpenseCategory,
@@ -16,19 +16,52 @@ import type {
     ExpenseRecord,
 } from '@/types/expense';
 
-const expenses = ref<ExpenseRecord[]>([...SAMPLE_EXPENSES]);
+const props = withDefaults(
+    defineProps<{
+        expenses: ExpenseRecord[];
+        period?: ExpensePeriodFilter;
+    }>(),
+    {
+        period: 'all',
+    },
+);
+
 const selectedCategory = ref<'Semua kategori' | ExpenseCategory>(
     'Semua kategori',
 );
-const selectedPeriod = ref<ExpensePeriodFilter>('all');
+const selectedPeriod = ref<ExpensePeriodFilter>(props.period);
 const searchQuery = ref('');
 
 const modalOpen = ref(false);
 const editingExpense = ref<ExpenseRecord | null>(null);
+const toastVisible = ref(false);
+const toastMessage = ref('');
+let toastTimer: ReturnType<typeof setTimeout> | null = null;
+
+function showNotification(message: string) {
+    toastMessage.value = message;
+    toastVisible.value = true;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toastVisible.value = false;
+    }, 2500);
+}
+
+onUnmounted(() => {
+    if (toastTimer) clearTimeout(toastTimer);
+});
+
+watch(selectedPeriod, (newPeriod) => {
+    router.get(
+        '/pengeluaran',
+        { period: newPeriod },
+        { preserveState: true, preserveScroll: true, replace: true },
+    );
+});
 
 const filteredExpenses = computed(() => {
     const query = searchQuery.value.trim().toLowerCase();
-    return expenses.value.filter((item) => {
+    return props.expenses.filter((item) => {
         const matchesCategory =
             selectedCategory.value === 'Semua kategori' ||
             item.category === selectedCategory.value;
@@ -55,35 +88,43 @@ function openEditModal(expense: ExpenseRecord) {
     modalOpen.value = true;
 }
 
+function showFirstError(errors: Record<string, string>) {
+    toast.error(Object.values(errors)[0] || 'Gagal memproses pengeluaran.');
+}
+
 function handleSave(payload: ExpenseFormData) {
     if (editingExpense.value) {
-        const index = expenses.value.findIndex(
-            (e) => e.id === editingExpense.value?.id,
-        );
-        if (index !== -1) {
-            expenses.value[index] = {
-                id: editingExpense.value.id,
-                ...payload,
-            };
-            toast.success('Pengeluaran berhasil diperbarui.');
-        }
-    } else {
-        expenses.value.unshift({
-            id: String(Date.now()),
-            ...payload,
+        router.put(`/pengeluaran/${editingExpense.value.id}`, payload, {
+            preserveScroll: true,
+            onSuccess: () => {
+                modalOpen.value = false;
+                showNotification('Pengeluaran berhasil diperbarui');
+            },
+            onError: showFirstError,
         });
-        toast.success('Pengeluaran berhasil ditambahkan.');
+        return;
     }
-    modalOpen.value = false;
+
+    router.post('/pengeluaran', payload, {
+        preserveScroll: true,
+        onSuccess: () => {
+            modalOpen.value = false;
+            showNotification('Pengeluaran berhasil ditambahkan');
+        },
+        onError: showFirstError,
+    });
 }
 
 function handleDelete(expense: ExpenseRecord) {
-    expenses.value = expenses.value.filter((e) => e.id !== expense.id);
-    toast.success(`Pengeluaran "${expense.description}" berhasil dihapus.`);
+    router.delete(`/pengeluaran/${expense.id}`, {
+        preserveScroll: true,
+        onSuccess: () => showNotification('Pengeluaran berhasil dihapus'),
+        onError: showFirstError,
+    });
 }
 
 function handlePrint() {
-    toast.info('Fitur Cetak Pengeluaran akan terhubung setelah backend siap.');
+    toast.info('Fitur Cetak Pengeluaran akan segera ditambahkan.');
 }
 </script>
 
@@ -118,7 +159,7 @@ function handlePrint() {
 
                     <ExpenseTable
                         :expenses="filteredExpenses"
-                        :total-count="expenses.length"
+                        :total-count="props.expenses.length"
                         @edit="openEditModal"
                         @delete="handleDelete"
                     />
@@ -132,5 +173,7 @@ function handlePrint() {
             @close="modalOpen = false"
             @save="handleSave"
         />
+
+        <PosToastNotification :visible="toastVisible" :message="toastMessage" />
     </PosLayout>
 </template>
