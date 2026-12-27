@@ -7,7 +7,7 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
-use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Validation\ValidationException;
 
 class PosCheckoutService
@@ -76,7 +76,7 @@ class PosCheckoutService
         array $items,
         int $branchId,
         ?int $userId,
-        Carbon $now,
+        CarbonInterface $now,
     ): array {
         $productIds = collect($items)->pluck('product_id')->unique()->all();
 
@@ -193,7 +193,7 @@ class PosCheckoutService
         ];
     }
 
-    private function generateInvoiceNumber(Carbon $now): string
+    private function generateInvoiceNumber(CarbonInterface $now): string
     {
         $nextSeq = Transaction::query()->count() + 1;
 
