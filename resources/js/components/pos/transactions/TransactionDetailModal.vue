@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Printer, X } from '@lucide/vue';
+import { computed } from 'vue';
 import { formatRupiah } from '@/lib/currency';
 import type { TransactionRecord } from '@/types/transaction';
 
-defineProps<{
+const props = defineProps<{
     transaction: TransactionRecord | null;
 }>();
 
@@ -11,6 +12,16 @@ const emit = defineEmits<{
     (e: 'close'): void;
     (e: 'print', transaction: TransactionRecord): void;
 }>();
+
+const grandTotal = computed(() => {
+    if (!props.transaction) return 0;
+    return props.transaction.subtotal + props.transaction.taxAmount;
+});
+
+const changeAmount = computed(() => {
+    if (!props.transaction) return 0;
+    return Math.max(0, props.transaction.paidAmount - grandTotal.value);
+});
 </script>
 
 <template>
@@ -28,110 +39,198 @@ const emit = defineEmits<{
             @click.self="emit('close')"
         >
             <div
-                class="w-full max-w-md rounded-2xl border border-neutral-30 bg-neutral-10 shadow-pos-lg dark:border-neutral-80 dark:bg-neutral-100"
+                class="flex max-h-[90dvh] w-full max-w-md flex-col rounded-2xl border border-neutral-30 bg-neutral-10 shadow-pos-lg dark:border-neutral-80 dark:bg-neutral-100"
             >
+                <!-- Header -->
                 <div
-                    class="flex items-center justify-between border-b border-neutral-30 px-5 py-4 dark:border-neutral-80"
+                    class="flex shrink-0 items-center justify-between border-b border-neutral-30 px-5 py-4 dark:border-neutral-80"
                 >
-                    <div>
-                        <h2 class="text-base font-bold text-neutral-100 dark:text-neutral-10">
-                            Detail Transaksi
-                        </h2>
-                        <p class="text-xs text-neutral-60">
-                            {{ transaction.code }}
-                        </p>
-                    </div>
+                    <h2
+                        class="text-base font-bold text-neutral-100 dark:text-neutral-10"
+                    >
+                        Detail Transaksi
+                    </h2>
                     <button
                         type="button"
                         class="flex size-8 items-center justify-center rounded-lg text-neutral-70 hover:bg-neutral-20 dark:hover:bg-neutral-90"
+                        aria-label="Tutup detail transaksi"
                         @click="emit('close')"
                     >
                         <X class="size-4" />
                     </button>
                 </div>
 
-                <div class="space-y-4 p-5 text-xs">
-                    <div class="grid grid-cols-2 gap-2.5 rounded-xl bg-neutral-20/70 p-3 dark:bg-neutral-90">
+                <!-- Scrollable Content -->
+                <div class="flex-1 space-y-4 overflow-y-auto p-5 text-xs">
+                    <!-- Info Box -->
+                    <div
+                        class="grid grid-cols-2 gap-3 rounded-xl bg-pos-primary-surface/35 p-3.5 dark:bg-pos-primary/20"
+                    >
                         <div>
-                            <p class="text-neutral-60">Tanggal/Jam</p>
-                            <p class="font-semibold text-neutral-100 dark:text-neutral-10">
+                            <p class="text-[11px] text-neutral-70 dark:text-neutral-40">
+                                No. Transaksi
+                            </p>
+                            <p
+                                class="mt-0.5 font-semibold text-neutral-100 dark:text-neutral-10"
+                            >
+                                {{ transaction.code }}
+                            </p>
+                        </div>
+                        <div>
+                            <p class="text-[11px] text-neutral-70 dark:text-neutral-40">
+                                Tanggal/Jam
+                            </p>
+                            <p
+                                class="mt-0.5 font-semibold text-neutral-100 tabular-nums dark:text-neutral-10"
+                            >
                                 {{ transaction.dateTime }}
                             </p>
                         </div>
                         <div>
-                            <p class="text-neutral-60">Kasir</p>
-                            <p class="font-semibold text-neutral-100 dark:text-neutral-10">
+                            <p class="text-[11px] text-neutral-70 dark:text-neutral-40">
+                                Kasir
+                            </p>
+                            <p
+                                class="mt-0.5 font-semibold text-neutral-100 dark:text-neutral-10"
+                            >
                                 {{ transaction.cashier }}
                             </p>
                         </div>
                         <div>
-                            <p class="text-neutral-60">Metode Bayar</p>
-                            <p class="font-semibold text-neutral-100 dark:text-neutral-10">
-                                {{ transaction.paymentMethod }}
+                            <p class="text-[11px] text-neutral-70 dark:text-neutral-40">
+                                Status
                             </p>
-                        </div>
-                        <div>
-                            <p class="text-neutral-60">Status</p>
                             <span
-                                class="inline-flex rounded-full bg-pos-secondary px-2.5 py-0.5 text-[11px] font-semibold text-neutral-10"
+                                class="mt-0.5 inline-flex rounded-full bg-pos-secondary px-2.5 py-0.5 text-[11px] font-semibold text-neutral-10"
                             >
                                 {{ transaction.status }}
                             </span>
                         </div>
                     </div>
 
+                    <!-- Item Transaksi -->
                     <div>
-                        <p class="mb-2 font-semibold text-neutral-90 dark:text-neutral-20">
-                            Item Pembelian
+                        <p
+                            class="mb-2 font-semibold text-neutral-100 dark:text-neutral-10"
+                        >
+                            Item Transaksi
                         </p>
-                        <div class="divide-y divide-neutral-30 rounded-xl border border-neutral-30 dark:divide-neutral-80 dark:border-neutral-80">
+                        <div class="space-y-2">
                             <div
                                 v-for="(item, idx) in transaction.items"
                                 :key="idx"
-                                class="flex items-center justify-between px-3 py-2.5"
+                                class="flex items-center justify-between gap-3 rounded-xl border border-neutral-30 bg-neutral-20/40 px-3.5 py-2.5 dark:border-neutral-80 dark:bg-neutral-90"
                             >
-                                <div>
-                                    <p class="font-medium text-neutral-100 dark:text-neutral-10">
+                                <div class="min-w-0">
+                                    <p
+                                        class="truncate font-semibold text-neutral-100 dark:text-neutral-10"
+                                    >
                                         {{ item.name }}
                                     </p>
-                                    <p class="text-[11px] text-neutral-60">
-                                        {{ item.qty }} x {{ formatRupiah(item.price) }}
+                                    <p
+                                        class="mt-0.5 text-[11px] text-neutral-60 tabular-nums"
+                                    >
+                                        {{ formatRupiah(item.price) }} X
+                                        {{ item.qty }}
                                     </p>
                                 </div>
-                                <p class="font-semibold text-neutral-100 tabular-nums dark:text-neutral-10">
+                                <p
+                                    class="shrink-0 font-bold text-pos-primary tabular-nums dark:text-pos-secondary"
+                                >
                                     {{ formatRupiah(item.qty * item.price) }}
                                 </p>
                             </div>
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between border-t border-neutral-30 pt-3 dark:border-neutral-80">
-                        <span class="font-semibold text-neutral-80 dark:text-neutral-40">
-                            Total Pembayaran
-                        </span>
-                        <span class="text-base font-bold text-pos-primary tabular-nums dark:text-pos-secondary">
-                            {{ formatRupiah(transaction.totalPayment) }}
-                        </span>
+                    <!-- Totals -->
+                    <div
+                        class="space-y-2 border-t border-neutral-30 pt-3 dark:border-neutral-80"
+                    >
+                        <div class="flex items-center justify-between">
+                            <span class="text-neutral-70 dark:text-neutral-40">
+                                Sub total
+                            </span>
+                            <span
+                                class="font-semibold text-neutral-100 tabular-nums dark:text-neutral-10"
+                            >
+                                {{ formatRupiah(transaction.subtotal) }}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-neutral-70 dark:text-neutral-40">
+                                PPN 11%
+                            </span>
+                            <span
+                                class="font-semibold text-neutral-100 tabular-nums dark:text-neutral-10"
+                            >
+                                {{ formatRupiah(transaction.taxAmount) }}
+                            </span>
+                        </div>
+                        <div
+                            class="flex items-center justify-between border-t border-neutral-30 pt-2.5 dark:border-neutral-80"
+                        >
+                            <span class="text-neutral-70 dark:text-neutral-40">
+                                Total pembayaran
+                            </span>
+                            <span
+                                class="text-base font-bold text-pos-primary tabular-nums dark:text-pos-secondary"
+                            >
+                                {{ formatRupiah(grandTotal) }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Pembayaran -->
+                    <div
+                        class="space-y-1.5 border-t border-neutral-30 pt-3 dark:border-neutral-80"
+                    >
+                        <p
+                            class="font-semibold text-neutral-100 dark:text-neutral-10"
+                        >
+                            Pembayaran
+                        </p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-neutral-70 dark:text-neutral-40">
+                                {{ transaction.paymentMethod }}
+                            </span>
+                            <span
+                                class="font-semibold text-neutral-100 tabular-nums dark:text-neutral-10"
+                            >
+                                {{ formatRupiah(transaction.paidAmount) }}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-neutral-70 dark:text-neutral-40">
+                                Kembalian
+                            </span>
+                            <span
+                                class="font-semibold text-emerald-600 tabular-nums dark:text-emerald-400"
+                            >
+                                {{ formatRupiah(changeAmount) }}
+                            </span>
+                        </div>
                     </div>
                 </div>
 
+                <!-- Footer -->
                 <div
-                    class="flex items-center justify-end gap-2 border-t border-neutral-30 px-5 py-4 dark:border-neutral-80"
+                    class="grid shrink-0 grid-cols-2 gap-3 border-t border-neutral-30 px-5 py-4 dark:border-neutral-80"
                 >
                     <button
                         type="button"
-                        class="h-9 rounded-xl border border-neutral-30 px-4 text-xs font-medium text-neutral-80 hover:bg-neutral-20 dark:border-neutral-80 dark:text-neutral-30 dark:hover:bg-neutral-90"
+                        class="h-10 rounded-xl border border-pos-primary-border bg-neutral-10 text-xs font-semibold text-pos-primary transition-colors hover:bg-pos-primary-surface/30 dark:border-pos-primary dark:bg-neutral-90 dark:text-pos-secondary"
                         @click="emit('close')"
                     >
                         Tutup
                     </button>
                     <button
                         type="button"
-                        class="inline-flex h-9 items-center gap-1.5 rounded-xl bg-pos-primary px-4 text-xs font-semibold text-neutral-10 shadow-pos-sm hover:bg-pos-primary-hover"
+                        class="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-pos-primary px-4 text-xs font-semibold text-neutral-10 shadow-pos-sm transition-colors hover:bg-pos-primary-hover"
                         @click="emit('print', transaction)"
                     >
                         <Printer class="size-3.5" />
-                        <span>Cetak Struk</span>
+                        <span>Cetak ulang</span>
                     </button>
                 </div>
             </div>

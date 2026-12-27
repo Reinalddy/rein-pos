@@ -16,7 +16,10 @@ export interface TransactionRecord {
     dateTime: string;
     cashier: string;
     totalItems: number;
+    subtotal: number;
+    taxAmount: number;
     totalPayment: number;
+    paidAmount: number;
     grossProfit: number;
     paymentMethod: TransactionPaymentMethod;
     status: TransactionStatus;
