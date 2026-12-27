@@ -50,7 +50,7 @@ function handleLogout() {
 
 const menuItems = [
     { id: 'kasir', label: 'Kasir', icon: ShoppingCart, href: dashboard().url },
-    { id: 'barang', label: 'Barang & Stok', icon: Package, href: '#' },
+    { id: 'barang', label: 'Barang & Stok', icon: Package, href: '/barang-stok' },
     { id: 'riwayat', label: 'Riwayat Transaksi', icon: History, href: '#' },
     { id: 'laporan', label: 'Laporan', icon: BarChart3, href: '#' },
     { id: 'pengeluaran', label: 'Pengeluaran', icon: Wallet, href: '#' },

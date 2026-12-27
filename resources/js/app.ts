@@ -11,7 +11,9 @@ void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
-            case name === 'Welcome' || name === 'Dashboard':
+            case name === 'Welcome' ||
+                name === 'Dashboard' ||
+                name === 'BarangStok':
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;
