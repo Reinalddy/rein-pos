@@ -1,4 +1,4 @@
-# Thovalea POS
+# REIN POS
 
 Sistem **Point of Sale (POS) & Manajemen Inventori Multi-Cabang** modern yang dibangun dengan **Laravel**, **Inertia.js v3**, **Vue 3 (TypeScript)**, **Tailwind CSS v4**, dan **PostgreSQL**.
 
