@@ -28,16 +28,45 @@ export interface StoreSettingProps {
 }
 
 export interface StoreUserItem {
+    id: number;
     name: string;
     email: string;
+    roleId: number | null;
     role: string;
+    roleSlug: string;
+    branchId: number | null;
     branch: string;
+    isActive: boolean;
     status: string;
+}
+
+export interface RoleWithPermissions {
+    id: number;
+    name: string;
+    slug: string;
+    description: string;
+    permissionSlugs: string[];
+}
+
+export interface PermissionItem {
+    id: number;
+    name: string;
+    slug: string;
+    group: string;
+}
+
+export interface BranchOption {
+    id: number;
+    code: string;
+    name: string;
 }
 
 const props = defineProps<{
     setting: StoreSettingProps;
     users: StoreUserItem[];
+    roles: RoleWithPermissions[];
+    permissions: PermissionItem[];
+    branches: BranchOption[];
 }>();
 
 const activeTab = ref<PosSettingsTab>('profil');
@@ -69,6 +98,9 @@ const activeTab = ref<PosSettingsTab>('profil');
                     <SettingsUsersPanel
                         v-else-if="activeTab === 'pengguna'"
                         :users="props.users"
+                        :roles="props.roles"
+                        :permissions="props.permissions"
+                        :branches="props.branches"
                     />
                     <SettingsDataPanel v-else />
                 </div>

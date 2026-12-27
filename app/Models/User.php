@@ -72,4 +72,34 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return $this->hasMany(Expense::class);
     }
+
+    public function isOwner(): bool
+    {
+        return $this->role?->slug === 'owner';
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function permissionSlugs(): array
+    {
+        if (! $this->role) {
+            return [];
+        }
+
+        if ($this->isOwner()) {
+            return Permission::query()->pluck('slug')->all();
+        }
+
+        return $this->role->permissions()->pluck('slug')->all();
+    }
+
+    public function hasPermission(string $permissionSlug): bool
+    {
+        if ($this->isOwner()) {
+            return true;
+        }
+
+        return in_array($permissionSlug, $this->permissionSlugs(), true);
+    }
 }

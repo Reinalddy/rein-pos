@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Branch;
+use App\Services\ImageUploadService;
 use App\Services\StoreSettingService;
+use App\Services\UserRbacService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +18,8 @@ class StoreSettingController extends Controller
 {
     public function __construct(
         private readonly StoreSettingService $settingService,
+        private readonly ImageUploadService $imageUploadService,
+        private readonly UserRbacService $rbacService,
     ) {}
 
     public function index(Request $request): Response
@@ -40,7 +44,10 @@ class StoreSettingController extends Controller
                 'printerMarginMm' => (int) $setting->printer_margin_mm,
                 'autoPrint' => (bool) $setting->auto_print,
             ],
-            'users' => $this->settingService->listUsers(),
+            'users' => $this->rbacService->listUsers(),
+            'roles' => $this->rbacService->listRolesWithPermissions(),
+            'permissions' => $this->rbacService->listPermissions(),
+            'branches' => $this->rbacService->listBranches(),
         ]);
     }
 
@@ -55,13 +62,15 @@ class StoreSettingController extends Controller
             'logoPath' => ['nullable', 'string'],
         ]);
 
+        $logoPath = $this->imageUploadService->storeBase64OrKeep($validated['logoPath'] ?? null, 'logos');
+
         return $this->runUpdate($request, [
             'store_name' => $validated['storeName'],
             'address' => $validated['address'],
             'phone' => $validated['phone'],
             'whatsapp' => $validated['whatsapp'],
             'npwp' => $validated['npwp'] ?: null,
-            'logo_path' => $validated['logoPath'] ?: null,
+            'logo_path' => $logoPath,
         ], 'Profil toko berhasil disimpan');
     }
 

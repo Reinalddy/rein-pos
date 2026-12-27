@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import {
     BarChart3,
     ChevronsLeft,
@@ -48,16 +48,28 @@ function handleLogout() {
     router.post(logout().url);
 }
 
-const menuItems = [
-    { id: 'kasir', label: 'Kasir', icon: ShoppingCart, href: dashboard().url },
-    { id: 'barang', label: 'Barang & Stok', icon: Package, href: '/barang-stok' },
-    { id: 'riwayat', label: 'Riwayat Transaksi', icon: History, href: '/riwayat-transaksi' },
-    { id: 'laporan', label: 'Laporan', icon: BarChart3, href: '/laporan' },
-    { id: 'pengeluaran', label: 'Pengeluaran', icon: Wallet, href: '/pengeluaran' },
-    { id: 'pengaturan', label: 'Pengaturan', icon: Settings, href: '/pengaturan' },
+const page = usePage();
+const userPermissions = computed<string[]>(() => {
+    const auth = page.props.auth as { permissions?: string[] } | undefined;
+    return auth?.permissions ?? [];
+});
+
+const allMenuItems = [
+    { id: 'kasir', label: 'Kasir', icon: ShoppingCart, href: dashboard().url, permission: 'pos.access' },
+    { id: 'barang', label: 'Barang & Stok', icon: Package, href: '/barang-stok', permission: 'inventory.manage' },
+    { id: 'riwayat', label: 'Riwayat Transaksi', icon: History, href: '/riwayat-transaksi', permission: 'transactions.view' },
+    { id: 'laporan', label: 'Laporan', icon: BarChart3, href: '/laporan', permission: 'reports.view' },
+    { id: 'pengeluaran', label: 'Pengeluaran', icon: Wallet, href: '/pengeluaran', permission: 'expenses.manage' },
+    { id: 'pengaturan', label: 'Pengaturan', icon: Settings, href: '/pengaturan', permission: 'settings.manage' },
 ];
 
-function handleNavClick(item: (typeof menuItems)[number], event: MouseEvent) {
+const menuItems = computed(() =>
+    allMenuItems.filter((item) =>
+        userPermissions.value.includes(item.permission),
+    ),
+);
+
+function handleNavClick(item: (typeof allMenuItems)[number], event: MouseEvent) {
     if (item.href === '#') {
         event.preventDefault();
     }

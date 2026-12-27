@@ -12,6 +12,10 @@ use Illuminate\Support\Str;
 
 class InventoryService
 {
+    public function __construct(
+        private readonly ImageUploadService $imageUploadService,
+    ) {}
+
     /**
      * @return Collection<int, array<string, mixed>>
      */
@@ -52,6 +56,7 @@ class InventoryService
     {
         $categoryId = $this->resolveCategoryId($data['category']);
         $isActive = $data['status'] === 'Aktif';
+        $imagePath = $this->imageUploadService->storeBase64OrKeep($data['image'] ?? null, 'products');
 
         $product = Product::create([
             'category_id' => $categoryId,
@@ -59,7 +64,7 @@ class InventoryService
             'barcode' => $data['barcode'] ?: null,
             'name' => $data['name'],
             'description' => $data['description'] ?: null,
-            'image_path' => $data['image'] ?: null,
+            'image_path' => $imagePath,
             'unit' => $data['unit'],
             'buy_price' => $data['buyPrice'],
             'sell_price' => $data['sellPrice'],
@@ -98,6 +103,7 @@ class InventoryService
     {
         $categoryId = $this->resolveCategoryId($data['category']);
         $isActive = $data['status'] === 'Aktif';
+        $imagePath = $this->imageUploadService->storeBase64OrKeep($data['image'] ?? null, 'products');
 
         $product->update([
             'category_id' => $categoryId,
@@ -105,7 +111,7 @@ class InventoryService
             'barcode' => $data['barcode'] ?: null,
             'name' => $data['name'],
             'description' => $data['description'] ?: null,
-            'image_path' => $data['image'] ?: null,
+            'image_path' => $imagePath,
             'unit' => $data['unit'],
             'buy_price' => $data['buyPrice'],
             'sell_price' => $data['sellPrice'],

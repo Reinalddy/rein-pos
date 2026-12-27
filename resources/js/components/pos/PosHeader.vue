@@ -32,6 +32,11 @@ const userName = computed(() => {
     return user?.name || 'Akbar Hidayat';
 });
 
+const userRoleName = computed(() => {
+    const auth = page.props.auth as { roleName?: string } | undefined;
+    return auth?.roleName || 'Kasir';
+});
+
 const userInitials = computed(() => getInitials(userName.value));
 
 const currentTime = ref('');
@@ -128,7 +133,7 @@ onUnmounted(() => {
                         {{ userName }}
                     </p>
                     <p class="text-[11px] leading-tight text-neutral-70 dark:text-neutral-50">
-                        Kasir
+                        {{ userRoleName }}
                     </p>
                 </div>
             </div>
