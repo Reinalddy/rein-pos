@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { Toaster } from 'vue-sonner';
 import PosHeader from '@/components/pos/PosHeader.vue';
 import PosSidebar from '@/components/pos/PosSidebar.vue';
 
@@ -56,5 +57,7 @@ const mobileMenuOpen = ref(false);
                 <slot />
             </main>
         </div>
+
+        <Toaster position="top-right" rich-colors close-button />
     </div>
 </template>
