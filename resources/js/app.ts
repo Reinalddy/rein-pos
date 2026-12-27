@@ -13,7 +13,8 @@ void createInertiaApp({
         switch (true) {
             case name === 'Welcome' ||
                 name === 'Dashboard' ||
-                name === 'BarangStok':
+                name === 'BarangStok' ||
+                name === 'RiwayatTransaksi':
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;

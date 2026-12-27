@@ -1,0 +1,40 @@
+import type { TransactionRecord } from '@/types/transaction';
+
+export const SAMPLE_TRANSACTIONS: TransactionRecord[] = [
+    {
+        id: '1',
+        code: 'TRX-2025-001',
+        dateTime: '22/12/2025 12:00',
+        cashier: 'Akbar Hidayat',
+        totalItems: 20,
+        totalPayment: 5000,
+        grossProfit: 2000,
+        paymentMethod: 'Tunai',
+        status: 'Lunas',
+        items: [{ name: 'Air Mineral 600ml', qty: 1, price: 5000 }],
+    },
+    {
+        id: '2',
+        code: 'TRX-2025-002',
+        dateTime: '22/12/2025 14:00',
+        cashier: 'Akbar Hidayat',
+        totalItems: 20,
+        totalPayment: 8000,
+        grossProfit: 4000,
+        paymentMethod: 'QRIS',
+        status: 'Lunas',
+        items: [{ name: 'Es Teh Jumbo', qty: 1, price: 8000 }],
+    },
+    {
+        id: '3',
+        code: 'TRX-2025-003',
+        dateTime: '22/12/2025 14:55',
+        cashier: 'Akbar Hidayat',
+        totalItems: 20,
+        totalPayment: 18000,
+        grossProfit: 8000,
+        paymentMethod: 'QRIS',
+        status: 'Lunas',
+        items: [{ name: 'Mie Goreng Telur + Sosis + Bakso', qty: 1, price: 18000 }],
+    },
+];
