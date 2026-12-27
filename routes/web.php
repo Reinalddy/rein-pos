@@ -51,6 +51,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('pengaturan/users', [UserRbacController::class, 'storeUser'])->name('pengaturan.users.store');
         Route::put('pengaturan/users/{user}', [UserRbacController::class, 'updateUser'])->name('pengaturan.users.update');
         Route::delete('pengaturan/users/{user}', [UserRbacController::class, 'destroyUser'])->name('pengaturan.users.destroy');
+        Route::post('pengaturan/roles', [UserRbacController::class, 'storeRole'])->name('pengaturan.roles.store');
+        Route::put('pengaturan/roles/{role}', [UserRbacController::class, 'updateRole'])->name('pengaturan.roles.update');
+        Route::delete('pengaturan/roles/{role}', [UserRbacController::class, 'destroyRole'])->name('pengaturan.roles.destroy');
         Route::put('pengaturan/roles/{role}/permissions', [UserRbacController::class, 'updateRolePermissions'])->name('pengaturan.roles.permissions');
     });
 });

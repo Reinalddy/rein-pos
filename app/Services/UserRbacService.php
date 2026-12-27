@@ -7,6 +7,8 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class UserRbacService
 {
@@ -136,5 +138,66 @@ class UserRbacService
             ->all();
 
         $role->permissions()->sync($permissionIds);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function createRole(array $data): Role
+    {
+        $slug = Str::slug($data['name']);
+        if (Role::where('slug', $slug)->exists()) {
+            throw ValidationException::withMessages([
+                'name' => 'Role dengan nama tersebut sudah ada.',
+            ]);
+        }
+
+        $role = Role::create([
+            'name' => $data['name'],
+            'slug' => $slug,
+            'description' => $data['description'] ?: null,
+        ]);
+
+        if (! empty($data['permissions'])) {
+            $this->syncRolePermissions($role, $data['permissions']);
+        }
+
+        return $role;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function updateRole(Role $role, array $data): Role
+    {
+        if ($role->slug === 'owner') {
+            throw ValidationException::withMessages([
+                'name' => 'Role Owner tidak dapat diubah.',
+            ]);
+        }
+
+        $role->update([
+            'name' => $data['name'],
+            'description' => $data['description'] ?: null,
+        ]);
+
+        return $role;
+    }
+
+    public function deleteRole(Role $role): void
+    {
+        if (in_array($role->slug, ['owner', 'admin', 'kasir'], true)) {
+            throw ValidationException::withMessages([
+                'role' => 'Role bawaan sistem tidak dapat dihapus.',
+            ]);
+        }
+
+        if ($role->users()->exists()) {
+            throw ValidationException::withMessages([
+                'role' => 'Role masih digunakan oleh pengguna aktif.',
+            ]);
+        }
+
+        $role->delete();
     }
 }

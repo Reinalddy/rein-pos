@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class UserRbacController extends Controller
@@ -138,6 +139,102 @@ class UserRbacController extends Controller
             ]);
 
             return back()->withErrors(['server' => 'Gagal memperbarui permission role.']);
+        }
+    }
+
+    public function storeRole(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:50'],
+            'description' => ['nullable', 'string', 'max:255'],
+            'permissions' => ['nullable', 'array'],
+            'permissions.*' => ['string', 'exists:permissions,slug'],
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+            $this->rbacService->createRole($data);
+
+            DB::commit();
+
+            return back()->with('success', 'Role baru berhasil ditambahkan');
+        } catch (ValidationException $e) {
+            DB::rollBack();
+
+            throw $e;
+        } catch (Throwable $e) {
+            DB::rollBack();
+
+            Log::error('UserRbacController@storeRole failed', [
+                'actor_id' => $request->user()?->id,
+                'payload' => $data,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return back()->withErrors(['server' => 'Gagal menambahkan role baru.']);
+        }
+    }
+
+    public function updateRole(Request $request, Role $role): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:50'],
+            'description' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+            $this->rbacService->updateRole($role, $data);
+
+            DB::commit();
+
+            return back()->with('success', 'Role berhasil diperbarui');
+        } catch (ValidationException $e) {
+            DB::rollBack();
+
+            throw $e;
+        } catch (Throwable $e) {
+            DB::rollBack();
+
+            Log::error('UserRbacController@updateRole failed', [
+                'actor_id' => $request->user()?->id,
+                'role_id' => $role->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return back()->withErrors(['server' => 'Gagal memperbarui role.']);
+        }
+    }
+
+    public function destroyRole(Request $request, Role $role): RedirectResponse
+    {
+        DB::beginTransaction();
+
+        try {
+            $this->rbacService->deleteRole($role);
+
+            DB::commit();
+
+            return back()->with('success', 'Role berhasil dihapus');
+        } catch (ValidationException $e) {
+            DB::rollBack();
+
+            throw $e;
+        } catch (Throwable $e) {
+            DB::rollBack();
+
+            Log::error('UserRbacController@destroyRole failed', [
+                'actor_id' => $request->user()?->id,
+                'role_id' => $role->id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return back()->withErrors(['server' => 'Gagal menghapus role.']);
         }
     }
 }
