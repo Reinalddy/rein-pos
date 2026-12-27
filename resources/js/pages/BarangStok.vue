@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { computed, onUnmounted, ref } from 'vue';
 import { toast } from 'vue-sonner';
 import InventoryFormModal from '@/components/pos/inventory/InventoryFormModal.vue';
@@ -8,12 +8,14 @@ import InventoryLowStockAlert from '@/components/pos/inventory/InventoryLowStock
 import InventoryTable from '@/components/pos/inventory/InventoryTable.vue';
 import InventoryToolbar from '@/components/pos/inventory/InventoryToolbar.vue';
 import PosToastNotification from '@/components/pos/PosToastNotification.vue';
-import { SAMPLE_INVENTORY_ITEMS } from '@/data/inventoryItems';
 import PosLayout from '@/layouts/PosLayout.vue';
 import type { InventoryFormData, InventoryItem } from '@/types/inventory';
 import type { ProductCategory } from '@/types/pos';
 
-const items = ref<InventoryItem[]>([...SAMPLE_INVENTORY_ITEMS]);
+const props = defineProps<{
+    items: InventoryItem[];
+}>();
+
 const selectedCategory = ref<'Semua kategori' | ProductCategory>(
     'Semua kategori',
 );
@@ -43,12 +45,12 @@ onUnmounted(() => {
 });
 
 const lowStockCount = computed(
-    () => items.value.filter((item) => item.stock < item.minStock).length,
+    () => props.items.filter((item) => item.stock < item.minStock).length,
 );
 
 const filteredItems = computed(() => {
     const query = searchQuery.value.trim().toLowerCase();
-    return items.value.filter((item) => {
+    return props.items.filter((item) => {
         const matchesCategory =
             selectedCategory.value === 'Semua kategori' ||
             item.category === selectedCategory.value;
@@ -70,35 +72,46 @@ function openEditModal(item: InventoryItem) {
     modalOpen.value = true;
 }
 
+function showFirstError(errors: Record<string, string>) {
+    const firstMessage = Object.values(errors)[0];
+    toast.error(firstMessage || 'Terjadi kesalahan saat memproses data.');
+}
+
 function handleSave(payload: InventoryFormData) {
     if (editingItem.value) {
-        const index = items.value.findIndex(
-            (i) => i.id === editingItem.value?.id,
-        );
-        if (index !== -1) {
-            items.value[index] = {
-                id: editingItem.value.id,
-                ...payload,
-            };
-            showNotification('Data berhasil diperbarui');
-        }
-    } else {
-        items.value.unshift({
-            id: String(Date.now()),
-            ...payload,
+        router.put(`/barang-stok/${editingItem.value.id}`, payload, {
+            preserveScroll: true,
+            onSuccess: () => {
+                modalOpen.value = false;
+                showNotification('Data berhasil diperbarui');
+            },
+            onError: showFirstError,
         });
-        showNotification('Data berhasil ditambahkan');
+        return;
     }
-    modalOpen.value = false;
+
+    router.post('/barang-stok', payload, {
+        preserveScroll: true,
+        onSuccess: () => {
+            modalOpen.value = false;
+            showNotification('Data berhasil ditambahkan');
+        },
+        onError: showFirstError,
+    });
 }
 
 function handleDelete(item: InventoryItem) {
-    items.value = items.value.filter((i) => i.id !== item.id);
-    showNotification('Data berhasil dihapus');
+    router.delete(`/barang-stok/${item.id}`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            showNotification('Data berhasil dihapus');
+        },
+        onError: showFirstError,
+    });
 }
 
 function handleExportPdf() {
-    toast.info('Fitur Ekspor PDF akan terhubung setelah backend siap.');
+    toast.info('Fitur Ekspor PDF akan segera ditambahkan.');
 }
 </script>
 
@@ -129,7 +142,7 @@ function handleExportPdf() {
 
                     <InventoryTable
                         :items="filteredItems"
-                        :total-count="items.length"
+                        :total-count="props.items.length"
                         @edit="openEditModal"
                         @delete="handleDelete"
                     />
