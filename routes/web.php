@@ -6,5 +6,6 @@ Route::inertia('/', 'Welcome')->name('home');
 Route::inertia('dashboard', 'Dashboard')->name('dashboard');
 Route::inertia('barang-stok', 'BarangStok')->name('barang-stok');
 Route::inertia('riwayat-transaksi', 'RiwayatTransaksi')->name('riwayat-transaksi');
+Route::inertia('laporan', 'Laporan')->name('laporan');
 
 require __DIR__.'/settings.php';
