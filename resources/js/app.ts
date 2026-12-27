@@ -12,6 +12,7 @@ void createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name === 'Welcome' ||
+                name === 'auth/Login' ||
                 name === 'Dashboard' ||
                 name === 'BarangStok' ||
                 name === 'RiwayatTransaksi' ||
