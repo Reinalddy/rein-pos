@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\PosController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+    Route::get('dashboard', [PosController::class, 'index'])->name('dashboard');
+    Route::post('dashboard/checkout', [PosController::class, 'store'])->name('pos.checkout');
 
     Route::get('barang-stok', [InventoryController::class, 'index'])->name('barang-stok');
     Route::post('barang-stok', [InventoryController::class, 'store'])->name('barang-stok.store');

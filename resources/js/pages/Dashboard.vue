@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { toast } from 'vue-sonner';
 import PosCategoryFilter from '@/components/pos/kasir/PosCategoryFilter.vue';
@@ -8,7 +8,6 @@ import PosPaymentSummary from '@/components/pos/kasir/PosPaymentSummary.vue';
 import PosProductGrid from '@/components/pos/kasir/PosProductGrid.vue';
 import PosSearchBar from '@/components/pos/kasir/PosSearchBar.vue';
 import PosToastNotification from '@/components/pos/PosToastNotification.vue';
-import { POS_CATEGORIES, SAMPLE_POS_PRODUCTS } from '@/data/posProducts';
 import PosLayout from '@/layouts/PosLayout.vue';
 import { formatRupiah } from '@/lib/currency';
 import type {
@@ -18,6 +17,17 @@ import type {
     PosCartItem,
     PosProduct,
 } from '@/types/pos';
+
+const props = withDefaults(
+    defineProps<{
+        products: PosProduct[];
+        categories: CategoryFilter[];
+        storeName?: string;
+    }>(),
+    {
+        storeName: 'Toko Sumber Rezeki',
+    },
+);
 
 const searchQuery = ref('');
 const selectedCategory = ref<CategoryFilter>('Semua produk');
@@ -50,7 +60,7 @@ const paymentSummaryRef = ref<InstanceType<typeof PosPaymentSummary> | null>(
 
 const filteredProducts = computed(() => {
     const query = searchQuery.value.trim().toLowerCase();
-    return SAMPLE_POS_PRODUCTS.filter((product) => {
+    return props.products.filter((product) => {
         const matchesCategory =
             selectedCategory.value === 'Semua produk' ||
             product.category === selectedCategory.value;
@@ -164,13 +174,40 @@ function handleConfirmPayment(payload: {
     change: number;
     printReceipt: boolean;
 }) {
-    const suffix = payload.printReceipt ? ' & mencetak resi' : '';
-    showNotification(
-        `Pembayaran ${formatRupiah(totalPayment.value)} (${payload.method.toUpperCase()}) berhasil${suffix}`,
+    const finalTotal = totalPayment.value;
+
+    router.post(
+        '/dashboard/checkout',
+        {
+            items: cartItems.value.map((item) => ({
+                product_id: Number(item.product.id),
+                quantity: item.quantity,
+            })),
+            discount_type: discountType.value,
+            discount_value: discountValue.value,
+            tax_enabled: taxEnabled.value,
+            payment_method: payload.method,
+            paid_amount: payload.paidAmount,
+        },
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                const suffix = payload.printReceipt ? ' & mencetak resi' : '';
+                showNotification(
+                    `Pembayaran ${formatRupiah(finalTotal)} (${payload.method.toUpperCase()}) berhasil${suffix}`,
+                );
+                paymentModalOpen.value = false;
+                mobileCartOpen.value = false;
+                clearCart();
+            },
+            onError: (errors) => {
+                const firstMessage = Object.values(errors)[0];
+                toast.error(
+                    firstMessage || 'Gagal memproses transaksi pembayaran.',
+                );
+            },
+        },
     );
-    paymentModalOpen.value = false;
-    mobileCartOpen.value = false;
-    clearCart();
 }
 
 function handleKeydown(event: KeyboardEvent) {
@@ -204,7 +241,7 @@ onUnmounted(() => {
 
     <PosLayout
         title="Kasir"
-        store-name="Toko Sumber Rezeki"
+        :store-name="storeName"
         active-menu="kasir"
         :cart-count="totalCartCount"
         :show-cart-trigger="true"
@@ -217,7 +254,7 @@ onUnmounted(() => {
             <PosSearchBar ref="searchBarRef" v-model="searchQuery" />
 
             <PosCategoryFilter
-                :categories="POS_CATEGORIES"
+                :categories="props.categories"
                 :selected="selectedCategory"
                 @select="(cat) => (selectedCategory = cat)"
             />
