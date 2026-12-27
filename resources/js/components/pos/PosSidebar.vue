@@ -54,7 +54,7 @@ const menuItems = [
     { id: 'riwayat', label: 'Riwayat Transaksi', icon: History, href: '/riwayat-transaksi' },
     { id: 'laporan', label: 'Laporan', icon: BarChart3, href: '/laporan' },
     { id: 'pengeluaran', label: 'Pengeluaran', icon: Wallet, href: '/pengeluaran' },
-    { id: 'pengaturan', label: 'Pengaturan', icon: Settings, href: '#' },
+    { id: 'pengaturan', label: 'Pengaturan', icon: Settings, href: '/pengaturan' },
 ];
 
 function handleNavClick(item: (typeof menuItems)[number], event: MouseEvent) {
