@@ -7,7 +7,10 @@ export type InventoryUnit = 'Botol' | 'Cup' | 'Pcs' | 'Box' | 'Kg';
 export interface InventoryItem {
     id: string;
     code: string;
+    barcode?: string;
     name: string;
+    description?: string;
+    image?: string | null;
     category: ProductCategory;
     unit: InventoryUnit;
     buyPrice: number;

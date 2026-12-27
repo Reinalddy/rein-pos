@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import { toast } from 'vue-sonner';
 import InventoryFormModal from '@/components/pos/inventory/InventoryFormModal.vue';
 import InventoryHeaderActions from '@/components/pos/inventory/InventoryHeaderActions.vue';
 import InventoryLowStockAlert from '@/components/pos/inventory/InventoryLowStockAlert.vue';
 import InventoryTable from '@/components/pos/inventory/InventoryTable.vue';
 import InventoryToolbar from '@/components/pos/inventory/InventoryToolbar.vue';
+import PosToastNotification from '@/components/pos/PosToastNotification.vue';
 import { SAMPLE_INVENTORY_ITEMS } from '@/data/inventoryItems';
 import PosLayout from '@/layouts/PosLayout.vue';
 import type { InventoryFormData, InventoryItem } from '@/types/inventory';
@@ -20,6 +21,26 @@ const searchQuery = ref('');
 
 const modalOpen = ref(false);
 const editingItem = ref<InventoryItem | null>(null);
+const toastVisible = ref(false);
+const toastMessage = ref('');
+let toastTimer: ReturnType<typeof setTimeout> | null = null;
+
+function showNotification(message: string) {
+    toastMessage.value = message;
+    toastVisible.value = true;
+    if (toastTimer) {
+        clearTimeout(toastTimer);
+    }
+    toastTimer = setTimeout(() => {
+        toastVisible.value = false;
+    }, 2500);
+}
+
+onUnmounted(() => {
+    if (toastTimer) {
+        clearTimeout(toastTimer);
+    }
+});
 
 const lowStockCount = computed(
     () => items.value.filter((item) => item.stock < item.minStock).length,
@@ -59,21 +80,21 @@ function handleSave(payload: InventoryFormData) {
                 id: editingItem.value.id,
                 ...payload,
             };
-            toast.success(`Barang "${payload.name}" berhasil diperbarui.`);
+            showNotification('Data berhasil diperbarui');
         }
     } else {
         items.value.unshift({
             id: String(Date.now()),
             ...payload,
         });
-        toast.success(`Barang "${payload.name}" berhasil ditambahkan.`);
+        showNotification('Data berhasil ditambahkan');
     }
     modalOpen.value = false;
 }
 
 function handleDelete(item: InventoryItem) {
     items.value = items.value.filter((i) => i.id !== item.id);
-    toast.success(`Barang "${item.name}" berhasil dihapus.`);
+    showNotification('Data berhasil dihapus');
 }
 
 function handleExportPdf() {
@@ -122,5 +143,7 @@ function handleExportPdf() {
             @close="modalOpen = false"
             @save="handleSave"
         />
+
+        <PosToastNotification :visible="toastVisible" :message="toastMessage" />
     </PosLayout>
 </template>
