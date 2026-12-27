@@ -53,7 +53,7 @@ const menuItems = [
     { id: 'barang', label: 'Barang & Stok', icon: Package, href: '/barang-stok' },
     { id: 'riwayat', label: 'Riwayat Transaksi', icon: History, href: '/riwayat-transaksi' },
     { id: 'laporan', label: 'Laporan', icon: BarChart3, href: '/laporan' },
-    { id: 'pengeluaran', label: 'Pengeluaran', icon: Wallet, href: '#' },
+    { id: 'pengeluaran', label: 'Pengeluaran', icon: Wallet, href: '/pengeluaran' },
     { id: 'pengaturan', label: 'Pengaturan', icon: Settings, href: '#' },
 ];
 
